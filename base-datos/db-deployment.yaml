@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-ventas
+  labels:
+    app: mysql-ventas
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql-ventas
+  template:
+    metadata:
+      labels:
+        app: mysql-ventas
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.0
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secrets
+              key: db-pass
+        - name: MYSQL_DATABASE
+          value: "db_ventas"
+        volumeMounts:
+        - name: mysql-ventas-storage
+          mountPath: /var/lib/mysql
+      volumes:
+      - name: mysql-ventas-storage
+        persistentVolumeClaim:
+          claimName: mysql-ventas-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db-ventas
+spec:
+  type: ClusterIP
+  selector:
+    app: mysql-ventas
+  ports:
+    - protocol: TCP
+      port: 3306
+      targetPort: 3306
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql-despachos
+  labels:
+    app: mysql-despachos
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql-despachos
+  template:
+    metadata:
+      labels:
+        app: mysql-despachos
+    spec:
+      containers:
+      - name: mysql
+        image: mysql:8.0
+        ports:
+        - containerPort: 3306
+        env:
+        - name: MYSQL_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secrets
+              key: db-pass
+        - name: MYSQL_DATABASE
+          value: "db_despachos"
+        volumeMounts:
+        - name: mysql-despachos-storage
+          mountPath: /var/lib/mysql
+      volumes:
+      - name: mysql-despachos-storage
+        persistentVolumeClaim:
+          claimName: mysql-despachos-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: db-despachos
+spec:
+  type: ClusterIP
+  selector:
+    app: mysql-despachos
+  ports:
+    - protocol: TCP
+      port: 3306
+      targetPort: 3306

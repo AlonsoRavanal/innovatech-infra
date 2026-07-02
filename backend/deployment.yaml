@@ -1,0 +1,103 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-venta
+  labels:
+    app: backend-venta
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend-venta
+  template:
+    metadata:
+      labels:
+        app: backend-venta
+    spec:
+      containers:
+      - name: backend-venta
+        image: localhost:5000/backend-venta:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_ENDPOINT
+          value: "db-ventas"
+        - name: DB_PORT
+          value: "3306"
+        - name: DB_NAME
+          value: "db_ventas"
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secrets
+              key: db-user
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secrets
+              key: db-pass
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        readinessProbe:
+          tcpSocket:
+            port: 8080
+          initialDelaySeconds: 15
+          periodSeconds: 10
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-despacho
+  labels:
+    app: backend-despacho
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend-despacho
+  template:
+    metadata:
+      labels:
+        app: backend-despacho
+    spec:
+      containers:
+      - name: backend-despacho
+        image: localhost:5000/backend-despacho:latest
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8081
+        env:
+        - name: DB_ENDPOINT
+          value: "db-despachos"
+        - name: DB_PORT
+          value: "3306"
+        - name: DB_NAME
+          value: "db_despachos"
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secrets
+              key: db-user
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mysql-secrets
+              key: db-pass
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        readinessProbe:
+          tcpSocket:
+            port: 8081
+          initialDelaySeconds: 15
+          periodSeconds: 10
